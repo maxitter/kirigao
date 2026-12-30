@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper in 3D — kirigao</title>
+<script src="../dist/kirigao.global.js"></script>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #e0ad3c; overflow: hidden; perspective: 1200px; touch-action: none; }
+  #stack { position: relative; width: min(60vw, 60vh); aspect-ratio: 112 / 116; background: #ab5a43; transform-style: preserve-3d; transition: transform 0.2s ease-out; }
+  #stack svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+
+<div id="stack"></div>
+
+<script>
+  const stack = document.getElementById('stack');
+
+  // Draw the face once with named layers, then give every layer an SVG of its own, a little closer to the viewer than the last
+  const box = document.createElement('div');
+  box.innerHTML = kirigao.faceSvg('f29b60a070633m33336331331001100k4c', { layers: true, background: false, fluid: true });
+  const whole = box.firstElementChild;
+  const names = [...whole.querySelectorAll('[data-layer]')].map((g) => g.dataset.layer);
+  names.forEach((name, i) => {
+    const sheet = whole.cloneNode(true);
+    for (const g of sheet.querySelectorAll('[data-layer]')) if (g.dataset.layer !== name) g.remove();
+    sheet.style.transform = `translateZ(${(i + 1) * 9}px)`;
+    stack.append(sheet);
+  });
+
+  // Tilt with the pointer
+  const tilt = (x, y) => { stack.style.transform = `rotateY(${(x / innerWidth - 0.5) * 70}deg) rotateX(${(0.5 - y / innerHeight) * 40}deg)`; };
+  tilt(innerWidth * 0.2, innerHeight * 0.4);
+  addEventListener('pointermove', (e) => tilt(e.clientX, e.clientY));
+</script>
+</html>

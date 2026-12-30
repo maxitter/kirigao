@@ -1,0 +1,163 @@
+{
+ "替えても絵が変わらない組": {
+  "kinds": {
+   "front": 36,
+   "back": 36,
+   "hairColor": 16,
+   "hat": 20,
+   "hatColor": 16,
+   "shape": 10,
+   "skin": 10,
+   "ear": 3,
+   "brow": 14,
+   "browY": 7,
+   "browTilt": 7,
+   "eye": 24,
+   "eyeY": 7,
+   "eyeGap": 7,
+   "eyeSize": 7,
+   "eyeTilt": 7,
+   "nose": 10,
+   "noseY": 7,
+   "noseSize": 7,
+   "mouth": 20,
+   "mouthY": 7,
+   "mouthSize": 7,
+   "cheek": 7,
+   "mole": 8,
+   "line": 6,
+   "glasses": 14,
+   "glassesColor": 8,
+   "beard": 13,
+   "earring": 6,
+   "wear": 22,
+   "wearColor": 16,
+   "bg": 16
+  },
+  "got": {
+   "front": "25:cb6ea43b",
+   "back": "14:b47258c1",
+   "shape": "11:9436530",
+   "ear": "72:3226592d",
+   "cheek": "27:2120db5e",
+   "mole": "27:2120db5e",
+   "line": "25:54f82114",
+   "eye": "53:ba6bf519",
+   "brow": "51:8f8c2a8d",
+   "nose": "66:f4ad6174",
+   "mouth": "66:368d24e4",
+   "beard": "10:f67e1637",
+   "glasses": "25:cb6ea43b",
+   "hat": "16:5052a764",
+   "earring": "74:8f909f89",
+   "wear": "52:23165a3f",
+   "bg": "20:60c522f3"
+  }
+ },
+ "点検した量": {
+  "kinds": {
+   "front": 36,
+   "back": 36,
+   "hairColor": 16,
+   "hat": 20,
+   "hatColor": 16,
+   "shape": 10,
+   "skin": 10,
+   "ear": 3,
+   "brow": 14,
+   "browY": 7,
+   "browTilt": 7,
+   "eye": 24,
+   "eyeY": 7,
+   "eyeGap": 7,
+   "eyeSize": 7,
+   "eyeTilt": 7,
+   "nose": 10,
+   "noseY": 7,
+   "noseSize": 7,
+   "mouth": 20,
+   "mouthY": 7,
+   "mouthSize": 7,
+   "cheek": 7,
+   "mole": 8,
+   "line": 6,
+   "glasses": 14,
+   "glassesColor": 8,
+   "beard": 13,
+   "earring": 6,
+   "wear": 22,
+   "wearColor": 16,
+   "bg": 16
+  },
+  "got": {
+   "front": [
+    630,
+    "183:ad065301"
+   ],
+   "back": [
+    630,
+    "191:293edf67"
+   ],
+   "shape": [
+    45,
+    "116:e68323da"
+   ],
+   "ear": [
+    3,
+    "96:8a9216d6"
+   ],
+   "cheek": [
+    21,
+    "52:797767f1"
+   ],
+   "mole": [
+    28,
+    "52:797767f1"
+   ],
+   "line": [
+    15,
+    "48:127401c7"
+   ],
+   "eye": [
+    276,
+    "70:347484c2"
+   ],
+   "brow": [
+    91,
+    "82:7b1baf4"
+   ],
+   "nose": [
+    45,
+    "68:d11415b2"
+   ],
+   "mouth": [
+    190,
+    "68:5680d5be"
+   ],
+   "beard": [
+    78,
+    "50:912bd9c6"
+   ],
+   "glasses": [
+    91,
+    "57:a06a8723"
+   ],
+   "hat": [
+    136,
+    "210:680525b5"
+   ],
+   "earring": [
+    15,
+    "89:6afb460c"
+   ],
+   "wear": [
+    231,
+    "91:949bfd9c"
+   ],
+   "bg": [
+    120,
+    "268:7becc66e"
+   ]
+  }
+ }
+}

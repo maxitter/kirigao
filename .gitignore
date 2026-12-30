@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+shots/
+*.log
+demo/tune/
+_site/
+CLAUDE.local.md
+tasks/
+promo/

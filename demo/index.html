@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>kirigao — paper-cut faces in SVG</title>
+<meta name="description" content="Paper-cut portrait avatars as pure SVG. Mix the parts, get a 34-character code, embed the editor. Zero dependencies, free for noncommercial use.">
+<meta name="theme-color" content="#C9452F">
+<meta property="og:title" content="kirigao — paper-cut faces in SVG">
+<meta property="og:image" content="assets/hero.jpg">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<style>
+/* 最初の1コマから、ロゴだけの画面にする。ページは、そろってから見せる（demo.js の ready） */
+:root{color-scheme:light;background:#C9452F}
+body{margin:0}
+#page{opacity:0}
+#cover{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#C9452F}
+/* 画面の上の端の色（iPhone の時刻の裏は、上に固定した面の色で塗られる）。iPhone・iPad だけに敷く（ほかは theme-color で足りる） */
+#edge{position:fixed;inset:0 0 auto;height:6px;z-index:98;background:#C9452F;pointer-events:none}
+@supports not (-webkit-touch-callout:none){#edge{display:none}}
+#cover svg{width:min(56vw,360px);height:auto;animation:breathe 1.6s ease-in-out infinite alternate}
+@keyframes breathe{from{transform:scale(.97)}to{transform:scale(1)}}
+/* 見えなくなった後は止める。動かしたままだと、裏でページぜんたいを毎コマ計算し直して重い */
+.ready #cover svg{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){#cover svg{animation:none}}
+</style>
+<noscript><style>#page{opacity:1!important}#cover{display:none!important}</style></noscript>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<i id="edge" aria-hidden="true"></i>
+<div id="cover" aria-hidden="true"><svg viewBox="0 0 664 192"><use href="#wordmark"/></svg></div>
+
+<!-- 切り紙のロゴ。どの文字も紙2枚: 下が濃い紙、上が斜めに切った明るい紙。左上からの日ざしで、上の紙が、右下の濃い紙へ影を落とす。half: y=0 が切り口。切る角度は、文字ごとに少しずつちがう -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="fall" x2="0" y2="1"><stop stop-color="#3B1D06" stop-opacity=".62"/><stop offset=".22" stop-color="#3B1D06" stop-opacity=".36"/><stop offset="1" stop-color="#3B1D06" stop-opacity="0"/></linearGradient>
+  <g id="half"><path fill="#EACB98" d="M-160-1H160V160H-160Z"/><path fill="url(#fall)" d="M-160 0H160V11H-160Z"/><path fill="#FBEFD9" d="M-160-160H160V0H-160Z"/><path fill="#FFF9EC" d="M-160-1.1H160V0H-160Z"/></g>
+  <clipPath id="cut-k"><path clip-rule="evenodd" d="M10 2 L44 0 L45 82 L82 41 L122 40 L78 86 L126 141 L84 142 L45 97 L44 142 L10 141Z"/></clipPath>
+  <clipPath id="cut-i"><path clip-rule="evenodd" d="M136 41 L170 40 L171 142 L136 141Z M136.5 16a17 17 0 1 0 34 0a17 17 0 1 0 -34 0Z"/></clipPath>
+  <clipPath id="cut-r"><path clip-rule="evenodd" d="M188 41 L221 40 L222 55 C230 43 242 38 258 39 L257 72 C236 70 223 77 223 98 L223 142 L189 141Z"/></clipPath>
+  <clipPath id="cut-j"><path clip-rule="evenodd" d="M267 41 L301 40 L301 142 L267 141Z M267 16a17 17 0 1 0 34 0a17 17 0 1 0 -34 0Z"/></clipPath>
+  <clipPath id="cut-g"><path clip-rule="evenodd" d="M365 38 C377 38 387 42 394 50 L394 40 L427 41 L427 134 C427 168 404 188 370 188 C351 188 334 183 321 174 L333 149 C343 156 354 160 367 160 C385 160 394 151 394 135 L394 130 C387 137 377 141 364 141 C336 141 315 119 315 89 C315 59 336 38 365 38Z M372 67 C359 67 349 76 349 89 C349 103 359 112 372 112 C385 112 395 103 395 89 C395 76 385 67 372 67Z"/></clipPath>
+  <clipPath id="cut-a"><path clip-rule="evenodd" d="M484 38 C496 38 506 42 513 51 L513 40 L546 41 L546 142 L513 141 L513 131 C506 140 496 144 484 144 C456 144 435 121 435 91 C435 60 456 38 484 38Z M491 68 C478 68 469 78 469 91 C469 104 478 114 491 114 C504 114 514 104 514 91 C514 78 504 68 491 68Z"/></clipPath>
+  <clipPath id="cut-o"><path clip-rule="evenodd" d="M609 38a53 53 0 1 0 .1 0ZM609 69a22 22 0 1 1-.1 0Z"/></clipPath>
+  <g id="wordmark">
+    <g clip-path="url(#cut-k)"><use href="#half" transform="translate(78 93) rotate(-38)"/></g>
+    <g clip-path="url(#cut-i)"><use href="#half" transform="translate(153.5 92) rotate(-40)"/></g>
+    <g clip-path="url(#cut-r)"><use href="#half" transform="translate(214 90) rotate(-50)"/></g>
+    <g clip-path="url(#cut-j)"><use href="#half" transform="translate(284 86) rotate(-47)"/></g>
+    <g clip-path="url(#cut-g)"><use href="#half" transform="translate(371 104) rotate(-43)"/></g>
+    <g clip-path="url(#cut-a)"><use href="#half" transform="translate(491 91) rotate(-48)"/></g>
+    <g clip-path="url(#cut-o)"><use href="#half" transform="translate(609 91) rotate(-41)"/></g>
+  </g>
+</defs></svg>
+
+<div id="page">
+<header id="wall" aria-label="kirigao">
+  <div class="grid" id="grid"></div>
+  <div class="title">
+    <h1 aria-label="kirigao"><svg class="logo" viewBox="0 0 664 192" aria-hidden="true"><use href="#wordmark"/></svg></h1>
+    <p data-t="lead"></p>
+    <a class="btn cream" id="make" href="editor.html" data-t="make"></a>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="ja" lang="ja">日本語</button></div>
+</header>
+
+<main>
+<section id="layers" class="sheet mustard">
+  <a class="more" href="#layers"><i><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M4 4l10 8 10-8" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a>
+  <div class="pin">
+    <div class="say">
+      <h2 data-t="layersH"></h2>
+      <p data-t="layersP"></p>
+    </div>
+    <div class="stage" id="stage"></div>
+  </div>
+</section>
+
+<section id="parts" class="sheet navy">
+  <div class="head"><div><h2 data-t="partsH"></h2><p data-t="partsP"></p></div></div>
+  <div class="belt" aria-hidden="true"><div class="lane"></div><div class="bust"></div></div>
+</section>
+
+<section id="colors" class="sheet">
+  <div class="head">
+    <div><h2 data-t="colorsH"></h2><p data-t="colorsP"></p></div>
+    <div class="palettes" role="group" data-label="palettes"></div>
+  </div>
+  <div class="crowd" aria-hidden="true"></div>
+</section>
+
+<section id="use" class="sheet ink">
+  <h2 data-t="useH"></h2>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="snippet"><pre><code id="snippet"></code></pre><button type="button" class="btn cream" id="copySnippet"><span class="ico" data-ico="copy"></span><span data-t="copy"></span></button></div>
+  <footer><span>kirigao</span><a href="https://x.com/purototaipucom">© purototaipucom</a><a id="repo" hidden>GitHub</a></footer>
+</section>
+</main>
+<a class="btn cream float" id="float" href="editor.html"><span class="me" aria-hidden="true"><kirigao-face view="closeup" blink></kirigao-face></span><span data-t="make"></span></a>
+</div>
+<script src="../dist/kirigao.global.js"></script>
+<script src="common.js"></script>
+<script src="layers.js"></script>
+<script src="belt.js"></script>
+<script src="crowd.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

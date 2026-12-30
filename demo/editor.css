@@ -1,0 +1,27 @@
+/* 役割: 似顔絵づくりのページ（editor.html）の見た目。上に帯、残りは全部エディタ。色と押せる物は demo.css と共通 */
+:root{--floor:var(--navy)}
+#page{--gap:12px;padding:calc(var(--gap) + env(safe-area-inset-top,0px)) calc(var(--gap) + env(safe-area-inset-right,0px)) calc(var(--gap) + env(safe-area-inset-bottom,0px)) calc(var(--gap) + env(safe-area-inset-left,0px));max-width:1440px;margin-inline:auto}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:var(--gap)}
+.round{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;background:#31415F;color:var(--cream);margin-right:auto;transition:transform .4s var(--spring),background .2s}
+.round:active{transform:scale(.9);transition-duration:.07s}
+@media (hover:hover){.round:hover{background:#3A4C6D}}
+.bar .code{flex:0 1 440px}
+/* 共有: 絵のファイルを共有できる、さわる画面の端末だけに出す（editor.js が hidden を外す）。印だけの丸いボタン */
+.bar [hidden]{display:none}
+.bar .btn.solo{flex:none;width:52px;padding:0}
+#page kirigao-editor{height:calc(100vh - 52px - var(--gap)*3 - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - 52px - var(--gap)*3 - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+@media (max-width:760px){
+  #page{--gap:8px}
+  .bar{gap:8px}
+  .bar .btn{padding:0 18px 0 14px}
+  .bar .code{flex:none;width:52px;padding:0;justify-content:center}
+  .bar .code code{display:none}
+}
+/* 細いスマホで共有も並ぶ時は、保存の矢印を省いて、帯に収める（360px の幅で、5つが折り返さない） */
+@media (max-width:480px){
+  /* 文字だけになるので、大文字の高さで上下の中央に合わせる（下に 4px 足して、2px 上げる） */
+  .bar:has(#share:not([hidden])) .btn:not(.solo){padding:0 18px 4px}
+  .bar:has(#share:not([hidden])) .btn:not(.solo) .ico{display:none}
+}
+/* 縦に持ったタブレット: 部品が「左に舞台・右に操作面」へ切り替わる 720px より細くして、上に似顔絵・下に操作面で見せる（左右に分けると、舞台が縦に伸びて余白だらけになる） */
+@media (min-width:720px) and (max-width:1100px) and (orientation:portrait){#page{max-width:calc(719px + var(--gap)*2)}}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor in a form — kirigao</title>
+<script src="../dist/kirigao.global.js"></script>
+<style>
+  body { margin: 0; background: #efe6d2; color: #2b2725; font: 500 17px system-ui, sans-serif; }
+  form { max-width: 480px; margin: 0 auto; padding: 24px 16px; display: grid; gap: 16px; }
+  kirigao-face { width: 96px; border-radius: 50%; justify-self: center; }
+  kirigao-editor { height: 620px; }
+  button { min-height: 48px; border: 0; border-radius: 24px; background: #2b2725; color: #fffaf0; font: inherit; cursor: pointer; }
+  output { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+</style>
+
+<form id="form">
+  <kirigao-face id="me" code="f29b60a070633m33336331331001100k4c" look blink bounce label="Your portrait"></kirigao-face>
+  <kirigao-editor for="me" name="avatar" theme="light"></kirigao-editor>
+  <button>Save</button>
+  <output id="sent"></output>
+</form>
+
+<script>
+  // A real form would be sent to your server. Here we only show what it would send
+  document.getElementById('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    document.getElementById('sent').textContent = new URLSearchParams(new FormData(e.target)).toString();
+  });
+</script>
+</html>

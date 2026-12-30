@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A moving crowd — kirigao</title>
+<script src="../dist/kirigao.global.js"></script>
+<style>
+  body { margin: 0; background: #efe6d2; }
+  #wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  kirigao-face { width: 100%; }
+</style>
+
+<div id="wall"></div>
+
+<script>
+  const faces = kirigao.randomFaces(48).map((face) => {
+    const el = document.createElement('kirigao-face');
+    for (const name of ['look', 'blink', 'bounce']) el.setAttribute(name, '');
+    el.face = face;
+    return el;
+  });
+  document.getElementById('wall').append(...faces);
+
+  // Every second, someone turns into someone else, never into a look-alike
+  setInterval(() => {
+    if (document.hidden) return;
+    const [next] = kirigao.randomFaces(1, { avoid: faces.map((el) => el.face) });
+    faces[Math.floor(Math.random() * faces.length)].face = next;
+  }, 1000);
+</script>
+</html>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Show a face — kirigao</title>
+<script src="../dist/kirigao.global.js"></script>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 24px; background: #efe6d2; color: #2b2725; font: 500 18px system-ui, sans-serif; }
+  kirigao-face { width: 240px; border-radius: 50%; }
+  button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 24px; background: #2b2725; color: #fffaf0; font: inherit; cursor: pointer; }
+</style>
+
+<kirigao-face id="face" code="f29b60a070633m33336331331001100k4c" label="Portrait" blink></kirigao-face>
+<button id="next" type="button">Another face</button>
+
+<script>
+  document.getElementById('next').addEventListener('click', () => { document.getElementById('face').face = kirigao.randomFace(); });
+</script>
+</html>

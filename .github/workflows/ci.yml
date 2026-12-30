@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build
+      - run: node examples/node.mjs Alice face.svg
+      - name: Tests (audits run in their own jobs)
+        run: node --test $(ls tests/*.test.mjs | grep -vE '/(audit|auditTiles)\.test\.mjs$')
+      - name: Design rules, one part at a time
+        run: pnpm test:part
+      - name: Design rules, pairs of parts
+        run: pnpm test:pair
+      - run: npx playwright-core install --with-deps chromium
+      - name: Web components in a real browser
+        run: pnpm test:browser
+      - name: Install the package in an empty project
+        run: pnpm test:consumer
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [audit, auditTiles]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/${{ matrix.suite }}.test.mjs

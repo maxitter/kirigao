@@ -1,0 +1,160 @@
+// 役割: 髪とかぶり物の札（性質の名前）。形の決まりのテストは、番号の一覧を持たずに、ここの札で対象を選ぶ
+//   新しい番号を足したら、TAGS に1行足す（当てはまる札が無ければ []）。行が無いと、札を読むテストが全部、止まる（黙って対象から外れない）
+// 入出力: tagged(part, 札) → その札を持つ番号の列（小さい順） / MEANS[part][札] → 札の意味 / TAGS[part] → 番号ごとの [名前, ...札]
+//   endsAtEar(kind) → 耳を出したまま、耳の上半分のうしろで終わる髪か（アフロ・パーマ。pairs.ts の CURLY_BACKS）
+import { countOf } from '../../../src/core/code.ts';
+import { CURLY_BACKS } from '../../../src/core/pairs.ts';
+
+/** 札の意味 */
+export const MEANS = {
+  front: {
+    bareTop: '土台が頭の上をおおわない（かざりを留められない。髪の無い頭と同じ扱い）',
+    openBrow: 'おでこを出す（生えぎわを濃いふちで囲まない）',
+    combed: '生えぎわから上へとかし上げる（いちばん下の点は、毛先でなく根もと）',
+    evenRoot: '根もとの切り口が、まん中で1本の線に並ぶ',
+    flatRoot: '生えぎわの毛束どうしが、影を落とさない',
+    cut: '下のふちを切りそろえる',
+    tufted: '毛先の並びで、下のふちができる',
+    smoothHem: '流す・分ける（下のふちは、なめらかな1本の線）',
+    slant: '斜めに流す',
+    oneWay: '片側へ流す（明るい毛束が、左右でちがってよい）',
+  },
+  back: {
+    tied: '結んだ束を下ろす（結び目が見える）',
+    pairTied: '結び目が左右に2つ',
+    lowSeat: '低い位置（うなじ）で結ぶ・編む・まとめる',
+    droop: '束が、横へ出てからすぐ下へ落ちる',
+    braid: '編んだ目がある',
+    ball: 'おだんごの玉がある',
+    topBall: '玉が頭の上にある',
+    oneTopBall: '玉が頭の上に1つ',
+    nape: 'えりあしの毛先が、首に沿って下りる',
+    oneCut: '切り口が、横からうしろまで1本の線（二重に見せない）',
+    cutBob: '切りそろえるボブ',
+    bob: 'ボブ（横の髪の下に、うしろの髪をのぞかせない）',
+    tucked: '耳にかけている（耳をかくさない）',
+    onShoulder: '毛先が肩にかかる',
+  },
+  hat: {
+    wrap: '頭を巻く・はさむ（はしが頭の輪郭まで届く）',
+    arc: '頭の上を渡る帯（はしが、輪郭をななめに横切って奥へ回る）',
+    pin: '髪に留める（全部が髪の上にのる）',
+    snug: '山のはばを頭と比べられる（つばが無いか小さい）',
+    brimless: 'つばの無い帽子（深くかぶる）',
+    brim: 'つばがある帽子（深くかぶる。下のふちはまん中が低く、前髪は左右のはしだけが残りやすい）',
+    cuff: '折り返しのある帽子（深くかぶる。下のふちは、つばと同じ向きに丸い）',
+  },
+};
+
+/** 番号 → [名前, ...札]（並びは番号と同じ） */
+export const TAGS = {
+  // 前髪
+  front: [
+    ['なし', 'bareTop'],
+    ['坊主', 'bareTop'],
+    ['みじかい', 'tufted'],
+    ['ぱっつん', 'cut'],
+    ['短いぱっつん', 'cut'],
+    ['まるい前髪', 'cut'],
+    ['ななめ分け（右流し）', 'smoothHem', 'slant', 'oneWay'],
+    ['ななめ分け（左流し）', 'smoothHem', 'slant', 'oneWay'],
+    ['センター分け', 'smoothHem'],
+    ['長め', 'smoothHem'],
+    ['七三分け', 'smoothHem', 'slant', 'oneWay'],
+    ['マッシュ', 'cut'],
+    ['シースルー', 'tufted'],
+    ['アップバング', 'openBrow', 'combed', 'evenRoot', 'flatRoot'],
+    ['つんつん'],
+    ['オールバック', 'openBrow', 'combed', 'evenRoot', 'flatRoot'],
+    ['M字', 'openBrow', 'combed', 'flatRoot'],
+    ['おでこ広め', 'openBrow', 'combed', 'evenRoot', 'flatRoot'],
+    ['くるくる'],
+    ['ギザギザ', 'tufted'],
+    ['アシメ', 'smoothHem', 'slant', 'oneWay'],
+    ['ながし前髪', 'smoothHem', 'slant', 'oneWay'],
+    ['おでこ出し', 'openBrow', 'combed'],
+    ['ぴょこ', 'cut'],
+    ['ふたつ分け', 'smoothHem'],
+    ['ツーブロック', 'bareTop', 'oneWay'],
+    ['ベリーショート', 'tufted'],
+    ['ななめぱっつん', 'cut'],
+    ['七三分け（逆）', 'smoothHem', 'slant', 'oneWay'],
+    ['重めぱっつん', 'cut'],
+    ['ソフトモヒカン', 'bareTop'],
+    ['センターパート', 'smoothHem'],
+    ['コンマヘア', 'oneWay'],
+    ['顔まわり', 'tufted'],
+    ['ツイストパーマ', 'tufted'],
+    ['かきあげ', 'combed', 'flatRoot', 'oneWay'],
+  ],
+  // うしろ髪
+  back: [
+    ['なし'],
+    ['えりあし', 'nape', 'onShoulder'],
+    ['ショートボブ', 'oneCut', 'cutBob', 'bob'],
+    ['ボブ', 'oneCut', 'cutBob', 'bob', 'onShoulder'],
+    ['内巻きボブ', 'bob', 'onShoulder'],
+    ['外ハネ', 'onShoulder'],
+    ['ミディアム', 'onShoulder'],
+    ['ロング', 'onShoulder'],
+    ['ロングウェーブ', 'onShoulder'],
+    ['ゆる巻き', 'onShoulder'],
+    ['ポニーテール', 'tied'],
+    ['ひとつ結び', 'tied', 'lowSeat', 'onShoulder'],
+    ['ツインテール', 'tied', 'pairTied', 'droop'],
+    ['おさげ', 'tied', 'pairTied', 'lowSeat'],
+    ['三つ編み', 'tied', 'pairTied', 'lowSeat', 'braid'],
+    ['おだんご', 'ball', 'topBall', 'oneTopBall'],
+    ['おだんご2つ', 'ball', 'topBall'],
+    ['低めのおだんご', 'lowSeat', 'ball'],
+    ['アフロ'],
+    ['パーマ'],
+    ['ウルフ', 'nape', 'onShoulder'],
+    ['ロング（耳かけ）', 'tucked', 'onShoulder'],
+    ['外ハネ（耳かけ）', 'tucked', 'onShoulder'],
+    ['姫カット', 'onShoulder'],
+    ['サイドだけ'],
+    ['ハーフアップ', 'ball', 'topBall', 'oneTopBall', 'onShoulder'],
+    ['サイドポニー', 'tied', 'droop'],
+    ['くびれミディ', 'onShoulder'],
+    ['切りっぱなしボブ', 'oneCut', 'cutBob', 'bob', 'onShoulder'],
+    ['えりあし長め', 'nape', 'onShoulder'],
+    ['レイヤーロング', 'onShoulder'],
+    ['編みおろし', 'tied', 'lowSeat', 'braid'],
+    ['ハーフツイン', 'tied', 'pairTied', 'droop', 'onShoulder'],
+    ['前下がりボブ', 'cutBob', 'bob'],
+    ['ゆるおだんご', 'ball', 'topBall', 'oneTopBall'],
+    ['ソバージュ', 'onShoulder'],
+  ],
+  // かぶり物
+  hat: [
+    ['なし'],
+    ['キャップ', 'snug', 'brim'],
+    ['ニット帽', 'snug', 'cuff'],
+    ['ポンポンニット', 'snug', 'cuff'],
+    ['バケットハット', 'brim'],
+    ['麦わら帽子', 'brim'],
+    ['ベレー帽', 'brimless'],
+    ['カチューシャ', 'wrap', 'arc'],
+    ['リボン', 'pin'],
+    ['ヘアピン', 'pin'],
+    ['花かざり', 'pin'],
+    ['ヘッドホン', 'wrap'],
+    ['はちまき', 'wrap'],
+    ['学生帽', 'snug', 'brim'],
+    ['角帽', 'brimless'],
+    ['王冠'],
+    ['中折れハット', 'brim'],
+    ['キャスケット', 'brim'],
+    ['うしろ向きキャップ', 'snug', 'brimless'],
+    ['ヘアバンド', 'wrap', 'arc'],
+  ],
+};
+
+export function tagged(part, tag) {
+  if (!MEANS[part][tag]) throw new Error(`知らない札: ${part} の ${tag}`);
+  if (TAGS[part].length !== countOf(part)) throw new Error(`${part} の札の表が ${TAGS[part].length} 行（絵は ${countOf(part)} 種）。tests/rules/lib/hairTags.mjs の TAGS に、足した番号の行を書く`);
+  return TAGS[part].flatMap(([, ...tags], kind) => (tags.includes(tag) ? [kind] : []));
+}
+
+export const endsAtEar = (kind) => CURLY_BACKS.includes(kind);

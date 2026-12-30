@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Make a face — kirigao</title>
+<meta name="description" content="Mix the parts, pick the colors, and save your paper-cut face as PNG or SVG.">
+<meta name="theme-color" content="#22304D">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<style>
+/* 最初の1コマから、紺の紙と輪だけの画面にする。ページは、そろってから見せる（editor.js） */
+:root{color-scheme:light;background:#22304D}
+body{margin:0}
+#page{opacity:0}
+#cover{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#22304D}
+/* 画面の上の端の色（iPhone の時刻の裏は、上に固定した面の色で塗られる）。iPhone・iPad だけに敷く（ほかは theme-color で足りる） */
+#edge{position:fixed;inset:0 0 auto;height:6px;z-index:98;background:#22304D;pointer-events:none}
+@supports not (-webkit-touch-callout:none){#edge{display:none}}
+#cover svg{width:88px;height:88px;animation:breathe .8s ease-in-out infinite alternate}
+@keyframes breathe{from{transform:scale(.86)}to{transform:scale(1)}}
+/* 見えなくなった後は止める。動かしたままだと、裏でページぜんたいを毎コマ計算し直して重い */
+.ready #cover svg{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){#cover svg{animation:none}}
+</style>
+<link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<i id="edge" aria-hidden="true"></i>
+<div id="cover" aria-hidden="true"><svg viewBox="0 0 106 106"><defs><linearGradient id="fall" x2="0" y2="1"><stop stop-color="#3B1D06" stop-opacity=".62"/><stop offset=".22" stop-color="#3B1D06" stop-opacity=".36"/><stop offset="1" stop-color="#3B1D06" stop-opacity="0"/></linearGradient><clipPath id="cut"><path clip-rule="evenodd" d="M53 0a53 53 0 1 0 .1 0ZM53 31a22 22 0 1 1-.1 0Z"/></clipPath></defs><g clip-path="url(#cut)"><g transform="translate(53 53) rotate(-41)"><path fill="#EACB98" d="M-80-1H80V80H-80Z"/><path fill="url(#fall)" d="M-80 0H80V11H-80Z"/><path fill="#FBEFD9" d="M-80-80H80V0H-80Z"/><path fill="#FFF9EC" d="M-80-1.1H80V0H-80Z"/></g></g></svg></div>
+<main id="page">
+  <nav class="bar">
+    <a class="round" id="back" href="index.html"><span class="ico" data-ico="back"></span></a>
+    <button type="button" class="code" id="copyCode"><code id="codeText"></code><span class="ico" data-ico="copy"></span></button>
+    <button type="button" class="btn cream" id="png"><span class="ico" data-ico="down"></span>PNG</button>
+    <button type="button" class="btn cream" id="svg"><span class="ico" data-ico="down"></span>SVG</button>
+    <button type="button" class="btn cream solo" id="share" hidden><span class="ico" data-ico="share"></span></button>
+  </nav>
+  <kirigao-editor id="editor" theme="light" grain="../assets/paper-grain.png"></kirigao-editor>
+</main>
+<script src="../dist/kirigao.global.js"></script>
+<script src="common.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor — kirigao</title>
+<script src="../dist/kirigao.global.js"></script>
+<style>
+  body { margin: 0; background: #efe6d2; color: #2b2725; font: 500 16px system-ui, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+  p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; }
+  output { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+  button { padding: 12px 20px; border: 0; border-radius: 12px; background: #2b2725; color: #fffaf0; font: inherit; cursor: pointer; }
+</style>
+
+<main>
+  <kirigao-editor id="editor" theme="light"></kirigao-editor>
+  <p><output id="code"></output><button id="save" type="button">Save PNG</button></p>
+</main>
+
+<script>
+  const editor = document.getElementById('editor');
+  const show = () => (document.getElementById('code').textContent = editor.code);
+  editor.addEventListener('change', show);
+  show();
+
+  document.getElementById('save').addEventListener('click', async () => {
+    const code = editor.code; // the name stays right even if the face changes while we wait
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(await editor.toBlob({ size: 1024 }));
+    link.download = `${code}.png`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  });
+</script>
+</html>
