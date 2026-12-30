@@ -1,6 +1,7 @@
 // 役割: 説明文書（README・docs/GUIDE）に載せる絵を、デモと配布物から撮り直す。画面を出さない Chromium を使う。先に pnpm build をしておく。
-// 使い方: pnpm docs:art [名前…]（省くと全部。名前: layers parts colors editor views palettes grain）
-// 出力: docs/images/<名前>[.en|.ja].jpg（横 1920px。README の幅の2倍強。場面とエディタは縦 960px で、1枚目の絵 demo/assets/hero.jpg と同じ比。図は、中身に合わせた高さ）
+// 使い方: pnpm docs:art [名前…]（省くと全部。名前: hero layers parts colors editor views palettes grain）
+// 出力: docs/images/<名前>[.en|.ja].jpg（横 1920px。README の幅の2倍強。場面とエディタは縦 960px。図は、中身に合わせた高さ）
+//   hero だけは demo/assets/hero.jpg（README の1枚目と、SNS などで共有したときの絵。デモの1枚目から、ボタンと言葉の切り替えを外した物）
 //   layers・parts・colors … デモの場面そのまま（見出しだけ。説明の文は README に字で書く）/ editor … 顔をつくるページ / views・palettes・grain … 使い方の図（言葉によらない）
 // 絵は撮るたびにほぼ同じになる: 乱数は決まった種から作る。動きのある場面は、決めた時刻に撮る
 // 環境変数: KIRIGAO_PLAYWRIGHT・KIRIGAO_CHROME（tests/browser/page.mjs と同じ）
@@ -19,7 +20,7 @@ const [W, H, SCALE] = [1280, 640, 1.5];
 /** README のコード例と同じ顔 */
 const FACE = 'f29b60a070633m33336331331001100k4c';
 /** 乱数の種。顔ぶれを変えたいときは、ここを変えて撮り直す */
-const SEED = { layers: 7, parts: 7, colors: 12 };
+const SEED = { hero: 22, layers: 7, parts: 7, colors: 12 };
 
 // ---- デモを配るサーバーを、空いている番号で起こす ----
 const port = await new Promise((done) => { const s = createServer().listen(0, () => { const { port: p } = s.address(); s.close(() => done(p)); }); });
@@ -53,8 +54,20 @@ async function open(url, { lang = 'en', seed = 1, width = W, height = H, calm = 
   await page.evaluate(() => document.fonts.ready);
   return page;
 }
-const save = async (page, name) => { await page.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 86 }); console.log(`docs/images/${name}.jpg`); };
+const save = async (page, name, dir = 'docs/images') => { await page.screenshot({ path: `${root}${dir}/${name}.jpg`, type: 'jpeg', quality: 86 }); console.log(`${dir}/${name}.jpg`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---- 1枚目の絵（顔の壁とロゴ）----
+if (wants('hero')) {
+  const page = await open(`${base}/demo/`, { seed: SEED.hero, calm: true });
+  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  // 壁を絵の下のふちまで伸ばす（次の場面をのぞかせない）。伸びたぶんの人は、大きさが変わった知らせで足される
+  await page.addStyleTag({ content: '#wall{height:100vh!important}.lang,.title .btn,.more,.float{display:none!important}' });
+  await page.evaluate(() => dispatchEvent(new Event('resize')));
+  await sleep(1200);
+  await save(page, 'hero', 'demo/assets');
+  await page.context().close();
+}
 
 // ---- デモの場面（紙の重なり・流れてくるパーツ・配色）----
 /** 撮るまでに待つ時間（その場面が画面に入ってから）と、撮る前にすること */
